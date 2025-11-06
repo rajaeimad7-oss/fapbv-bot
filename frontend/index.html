@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>FABPV Demo</title></head>
+<body style="background:#0b0f14;color:#bfe6ff;font-family:Arial;padding:20px;">
+  <h1>FABPV Demo Dashboard</h1>
+  <div id="status">Connecting...</div>
+  <ul id="log"></ul>
+<script>
+const log = (m)=> {
+  const el = document.getElementById('log');
+  const li = document.createElement('li'); li.textContent = m; el.prepend(li);
+}
+fetch('/api/health').then(r=>r.json()).then(j=> document.getElementById('status').textContent = 'Backend: '+j.status).catch(e=> document.getElementById('status').textContent='Backend unreachable');
+
+const ws = new WebSocket('ws://' + location.hostname + ':4000');
+ws.onopen = ()=> log('WS connected');
+ws.onmessage = (ev)=> { try { const d = JSON.parse(ev.data); log('ws: '+JSON.stringify(d)); } catch(e) { log(ev.data); } }
+ws.onclose = ()=> log('WS closed');
+</script>
+</body>
+</html>
